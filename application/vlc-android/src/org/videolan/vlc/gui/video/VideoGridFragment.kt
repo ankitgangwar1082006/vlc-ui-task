@@ -250,18 +250,39 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
 
     override fun onPrepareOptionsMenu(menu: Menu) {
         super.onPrepareOptionsMenu(menu)
-        menu.findItem(R.id.ml_menu_last_playlist).isVisible = settings.contains(KEY_MEDIA_LAST_PLAYLIST)
-        menu.findItem(R.id.rename_group).isVisible = viewModel.group != null
-        menu.findItem(R.id.ungroup).isVisible = viewModel.group != null
-        menu.findItem(R.id.ml_menu_sortby).isVisible = false
-        menu.findItem(R.id.ml_menu_display_options).isVisible = true
-        if (requireActivity().isTalkbackIsEnabled()) menu.findItem(R.id.play_all).isVisible = true
+
+        // Show only 4 main icons
+        menu.findItem(R.id.ml_menu_filter)?.isVisible = true          // Search
+        menu.findItem(R.id.ml_menu_sortby)?.isVisible = true          // Sort
+        menu.findItem(R.id.ml_menu_display_grid)?.isVisible = true    // Grid
+        menu.findItem(R.id.ml_menu_refresh)?.isVisible = true         // Refresh
+
+        // Hide items that should not appear
+        menu.findItem(R.id.ml_menu_display_options)?.isVisible = false
+        menu.findItem(R.id.ml_menu_last_playlist)?.isVisible = false
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.ml_menu_last_playlist -> {
                 MediaUtils.loadlastPlaylist(activity, PLAYLIST_TYPE_VIDEO)
+            }
+            R.id.ml_menu_sortby -> {
+                //filter all sorts and keep only applicable ones
+                val sorts = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME, Medialibrary.SORT_ARTIST, Medialibrary.SORT_ALBUM, Medialibrary.SORT_DURATION, Medialibrary.SORT_RELEASEDATE, Medialibrary.SORT_LASTMODIFICATIONDATE, Medialibrary.SORT_FILESIZE, Medialibrary.NbMedia, Medialibrary.SORT_INSERTIONDATE).filter {
+                    viewModel.provider.canSortBy(it)
+                }
+                //Open the display settings Bottom sheet for sorting
+                DisplaySettingsDialog.newInstance(
+                    displayInCards = settings.getBoolean(KEY_VIDEOS_CARDS, true),
+                    onlyFavs = viewModel.provider.onlyFavorites,
+                    sorts = sorts,
+                    currentSort = viewModel.provider.sort,
+                    currentSortDesc = viewModel.provider.desc,
+                    videoGroup = settings.getString(KEY_GROUP_VIDEOS, GROUP_VIDEOS_NAME),
+                    defaultPlaybackActions = DefaultPlaybackActionMediaType.VIDEO.getDefaultPlaybackActions(settings),
+                    defaultActionType = getString(DefaultPlaybackActionMediaType.VIDEO.title)
+                ).show(requireActivity().supportFragmentManager, "DisplaySettingsDialog")
             }
             R.id.rename_group -> {
                 viewModel.group?.let { renameGroup(it) }
@@ -288,7 +309,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
                     defaultPlaybackActions = DefaultPlaybackActionMediaType.VIDEO.getDefaultPlaybackActions(settings),
                     defaultActionType = getString(DefaultPlaybackActionMediaType.VIDEO.title)
                 )
-                        .show(requireActivity().supportFragmentManager, "DisplaySettingsDialog")
+                    .show(requireActivity().supportFragmentManager, "DisplaySettingsDialog")
             }
             else -> return super.onOptionsItemSelected(item)
         }
@@ -747,6 +768,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
                 }
             }
         }
+
     }
 
     private fun onLongClick(position: Int) {

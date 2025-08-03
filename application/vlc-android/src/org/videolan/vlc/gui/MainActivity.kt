@@ -294,11 +294,35 @@ class MainActivity : ContentActivity(),
     }
 
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
+        menu?.findItem(R.id.ml_menu_filter)?.isVisible = true
+        menu?.findItem(R.id.ml_menu_sortby)?.isVisible = true
+        menu?.findItem(R.id.ml_menu_display_grid)?.isVisible = true
         menu?.findItem(R.id.ml_menu_refresh)?.isVisible = Permissions.canReadStorage(this)
+
+        // Hide all other items to prevent 3-dot menu
+        menu?.findItem(R.id.incognito_mode)?.isVisible = false
+        menu?.findItem(R.id.ml_menu_display_options)?.isVisible = false
+        menu?.findItem(R.id.ml_menu_last_playlist)?.isVisible = false
+        menu?.findItem(R.id.ml_menu_scan)?.isVisible = false
+        menu?.findItem(R.id.ml_menu_display_list)?.isVisible = false
+        menu?.findItem(R.id.browse_network)?.isVisible = false
+        menu?.findItem(R.id.ml_menu_add_playlist)?.isVisible = false
+        menu?.findItem(R.id.add_server_favorite)?.isVisible = false
+        menu?.findItem(R.id.pin_unlock)?.isVisible = false
+        menu?.findItem(R.id.ml_menu_custom_dir)?.isVisible = false
+        menu?.findItem(R.id.rename_group)?.isVisible = false
+        menu?.findItem(R.id.ungroup)?.isVisible = false
+
+        // Add these missing ones that might cause issues:
+        menu?.findItem(R.id.pin_relocked)?.isVisible = false
+        menu?.findItem(R.id.play_all)?.isVisible = false
+        menu?.findItem(R.id.shuffle_all)?.isVisible = false
+        menu?.findItem(R.id.ml_menu_renderers)?.isVisible = false
+
         menu?.findItem(R.id.incognito_mode)?.isChecked = Settings.getInstance(this).getBoolean(KEY_INCOGNITO, false)
+
         return super.onPrepareOptionsMenu(menu)
     }
-
     /**
      * Handle onClick form menu buttons
      */

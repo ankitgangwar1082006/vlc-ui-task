@@ -52,7 +52,7 @@
             android:layout_marginBottom="@dimen/default_margin"
             app:useCompatPadding="true"
             app:layout_dodgeInsetEdges="bottom"
-            app:srcCompat="@drawable/ic_fab_add"
+            app:srcCompat="@drawable/ic_fab_play"
             android:tint="@color/grey50"
             android:visibility="invisible"
             app:borderWidth="0dp"

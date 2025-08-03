@@ -38,6 +38,7 @@
         <item quantity="other">%d results found</item>
     </plurals>
 
+    <string name="FOLDERS">FOLDERS</string>
     <string name="play">Play</string>
     <string name="quick_play">Quick play</string>
     <string name="playback">Playback</string>

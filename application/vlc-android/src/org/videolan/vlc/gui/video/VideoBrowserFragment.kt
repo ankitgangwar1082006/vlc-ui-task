@@ -119,6 +119,7 @@ class VideoBrowserFragment : BaseFragment(), TabLayout.OnTabSelectedListener, Fi
         reopenSearchIfNeeded()
     }
 
+
     /**
      * Reopens the search if the tab is changed
      *
@@ -136,6 +137,11 @@ class VideoBrowserFragment : BaseFragment(), TabLayout.OnTabSelectedListener, Fi
 
     private fun setupTabLayout() {
         if (tabLayout == null || !::viewPager.isInitialized) return
+
+
+        tabLayout?.tabMode = TabLayout.MODE_FIXED
+        tabLayout?.tabGravity = TabLayout.GRAVITY_FILL
+
         tabLayout?.addOnTabSelectedListener(this)
         tabLayout?.let {
             tabLayoutMediator = TabLayoutMediator(it, viewPager) { tab, position ->
@@ -148,7 +154,7 @@ class VideoBrowserFragment : BaseFragment(), TabLayout.OnTabSelectedListener, Fi
 
     private fun getPageTitle(position: Int) = when (position) {
         0 -> getString(R.string.videos)
-        else -> getString(R.string.playlists)
+        else -> getString(R.string.FOLDERS)
     }
 
     override fun hasFAB(): Boolean {
@@ -174,7 +180,17 @@ class VideoBrowserFragment : BaseFragment(), TabLayout.OnTabSelectedListener, Fi
         override fun createFragment(position: Int): Fragment {
             return when (position) {
                 0 -> VideoGridFragment.newInstance()
-                1 -> PlaylistFragment.newInstance(Playlist.Type.Video)
+                1 -> {
+                    // Create VideoGridFragment configured for folders
+                    val fragment = VideoGridFragment.newInstance()
+                    val args = Bundle().apply {
+
+                        putString("KEY_GROUPING", "FOLDER")
+
+                    }
+                    fragment.arguments = args
+                    fragment
+                }
                 else -> throw IllegalStateException("Invalid fragment index")
             }
         }
